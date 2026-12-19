@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Editor Piagam MD Al-As'adiyah — Siap Cetak & Unduh</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts Lengkap (Latin, Display & Kaligrafi Arab) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Amiri:ital,wght@0,400;0,700;1,400&family=Anton&family=Archivo+Black&family=Aref+Ruqaa:wght@400;700&family=Bebas+Neue&family=Cairo:wght@600;700;800&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,600&family=DM+Serif+Display:ital@0;1&family=EB+Garamond:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Lateef:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,600;0,700;1,500&family=Marcellus&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@600;700;800&family=Noto+Kufi+Arabic:wght@600;700&family=Noto+Naskh+Arabic:wght@500;700&family=Oswald:wght@500;600;700&family=Parisienne&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Rakkas&family=Reem+Kufi:wght@600;700&family=Righteous&family=Sacramento&family=Scheherazade+New:wght@400;700&family=Syne:wght@600;700;800&family=Tajawal:wght@500;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- html2canvas untuk Export PNG HD -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: #292524;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #f59e0b;
+      height: 15px;
+      width: 15px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+    }
+
+    /* Lembar Kertas Piagam A4 Landscape Penuh (1122 x 794 px) */
+    #piagam-paper {
+      width: 1122px;
+      min-width: 1122px;
+      max-width: 1122px;
+      height: 794px;
+      min-height: 794px;
+      max-height: 794px;
+      background-color: #fdfbf6;
+      position: absolute;
+      left: 50%;
+      top: 0;
+      overflow: hidden;
+      user-select: none;
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.75);
+      transform-origin: top center;
+    }
+
+    .draggable-item {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      cursor: grab;
+      padding: 4px 10px;
+      border-radius: 8px;
+      transition: outline 0.12s ease, background-color 0.12s ease;
+      touch-action: none;
+      text-align: center;
+      line-height: 1.35;
+    }
+    .draggable-item:hover {
+      outline: 1.5px dashed rgba(14, 107, 56, 0.55);
+      background-color: rgba(14, 107, 56, 0.04);
+    }
+    .draggable-item:active {
+      cursor: grabbing;
+    }
+    .selected-ring {
+      outline: 2px solid #d97706 !important;
+      background-color: rgba(245, 158, 11, 0.07) !important;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #piagam-paper,
+      #piagam-paper * {
+        visibility: visible;
+      }
+      #piagam-paper {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        transform: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+      }
+      .selected-ring {
+        outline: none !important;
+        background: transparent !important;
+      }
+      .smart-guide {
+        display: none !important;
+      }
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body class="bg-stone-950 text-stone-100 min-h-screen flex flex-col">
+
+  <!-- HEADER STUDIO -->
+  <header class="sticky top-0 z-40 bg-stone-900/95 backdrop-blur border-b border-stone-800 px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-emerald-700 border border-amber-400/50 flex items-center justify-center text-amber-300 shadow">
+        <i class="fa-solid fa-award text-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold text-white leading-tight">SP, MD. AL-AS'ADIYAH</h1>
+        <p class="text-[11px] font-semibold text-emerald-400 leading-tight">Design Editor By: 4rD <span class="text-stone-400 font-normal hidden sm:inline">• Planggaran Blega</span></p>
+      </div>
+    </div>
+
+    <!-- Tombol Aksi Utama -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <div class="flex items-center bg-stone-950 rounded-xl border border-stone-700 p-0.5">
+        <button onclick="undo()" id="btn-undo" disabled class="px-2.5 py-2 rounded-lg text-xs text-stone-300 hover:bg-stone-800 disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer" title="Undo (Ctrl+Z)">
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+        <button onclick="redo()" id="btn-redo" disabled class="px-2.5 py-2 rounded-lg text-xs text-stone-300 hover:bg-stone-800 disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer" title="Redo (Ctrl+Y)">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+      </div>
+
+      <button onclick="resetAllPositions()" class="bg-stone-800 hover:bg-stone-700 text-stone-200 font-medium text-xs px-3 py-2.5 rounded-xl border border-stone-700 flex items-center gap-1.5 transition cursor-pointer" title="Rapikan semua posisi teks">
+        <i class="fa-solid fa-arrows-to-dot text-amber-400"></i>
+        <span class="hidden md:inline">Rapikan</span>
+      </button>
+
+      <button onclick="window.print()" class="bg-emerald-800 hover:bg-emerald-700 text-white font-semibold text-xs px-3 py-2.5 rounded-xl border border-emerald-600 flex items-center gap-1.5 transition cursor-pointer">
+        <i class="fa-solid fa-print"></i>
+        <span class="hidden sm:inline">Cetak PDF</span>
+      </button>
+
+      <button onclick="downloadPiagamPNG()" id="btn-download-png" class="bg-gradient-to-r from-amber-300 to-emerald-500 hover:brightness-110 text-stone-950 font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-lg flex items-center gap-1.5 transition cursor-pointer">
+        <i class="fa-solid fa-download"></i>
+        <span>PNG</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE UTAMA -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12">
+
+    <!-- AREA KANVAS PREVIEW PIAGAM (A4 LANDSCAPE UTUH DI ATAS PADA HP & KANAN PADA DESKTOP) -->
+    <section class="order-1 lg:order-2 lg:col-span-8 xl:col-span-8 bg-stone-950 p-2 sm:p-5 flex flex-col items-center justify-center overflow-hidden border-b lg:border-b-0 border-stone-800">
+      <div id="paper-scale-wrapper" class="w-full relative overflow-hidden flex items-start justify-center">
+        <div id="piagam-paper">
+
+          <!-- LAYER 1: BINGKAI VECTOR / CUSTOM FRAME -->
+          <div id="frame-vector-layer" class="absolute inset-0 pointer-events-none z-[1]"></div>
+          <img id="frame-custom-img" class="hidden absolute inset-0 w-full h-full object-fill pointer-events-none z-[1]" alt="Custom Frame" />
+
+          <!-- LAYER 2: WATERMARK LOGO BESAR TRANSPARAN DI TENGAH -->
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-[2]">
+            <img id="piagam-watermark" style="width: 440px; height: 440px; opacity: 0.11;" class="object-contain" alt="Watermark Al-As'ady" />
+          </div>
+
+          <!-- SMART GUIDES (GARIS MAGNET TENGAH & LURUS) -->
+          <div id="guide-center-x" class="smart-guide hidden absolute top-0 bottom-0 left-1/2 w-[1.5px] bg-pink-500 shadow-[0_0_8px_rgba(236,72,153,0.95)] z-30 pointer-events-none"></div>
+          <div id="guide-center-y" class="smart-guide hidden absolute left-0 right-0 top-1/2 h-[1.5px] bg-pink-500 shadow-[0_0_8px_rgba(236,72,153,0.95)] z-30 pointer-events-none"></div>
+          <div id="guide-align-x" class="smart-guide hidden absolute top-0 bottom-0 w-[1.5px] border-l border-dashed border-cyan-500 z-30 pointer-events-none"></div>
+          <div id="guide-align-y" class="smart-guide hidden absolute left-0 right-0 h-[1.5px] border-t border-dashed border-cyan-500 z-30 pointer-events-none"></div>
+
+          <!-- LAYER 3: ELEMEN BEBAS GESER & SKALA MANDIRI -->
+
+          <!-- Garis Pemisah Kop Atas (Juga bisa digeser/diatur panjangnya) -->
+          <div id="el-garis-kop" data-x="0" data-y="-226" data-scale="1" data-font="'Montserrat', sans-serif" data-color="#0b5d30"
+               style="color: #0b5d30; transform: translate(-50%, calc(-50% - 226px)) scale(1);"
+               class="draggable-item z-[5] w-[920px] py-1">
+            <div class="w-full border-b-2 border-current"></div>
+          </div>
+
+          <!-- 1A. Logo Pesantren (Kiri Atas) -->
+          <div id="el-logo" data-x="-395" data-y="-282" data-scale="1" data-font="'Montserrat', sans-serif" data-color="#0b5d30"
+               style="transform: translate(calc(-50% - 395px), calc(-50% - 282px)) scale(1);"
+               class="draggable-item z-10 flex items-center justify-center">
+            <img id="piagam-logo" class="w-24 h-24 object-contain pointer-events-none" alt="Logo Al-As'ady" />
+          </div>
+
+          <!-- 1B. Nama Yayasan / Ponpes -->
+          <div id="el-yayasan" data-x="0" data-y="-316" data-scale="1" data-font="'Montserrat', sans-serif" data-color="#92400e"
+               style="font-family: 'Montserrat', sans-serif; color: #92400e; transform: translate(-50%, calc(-50% - 316px)) scale(1);"
+               class="draggable-item z-10 w-[640px] text-[15px] font-bold tracking-[0.2em] uppercase">
+            <span id="out-yayasan">PONDOK PESANTREN AL-AS'ADY</span>
+          </div>
+
+          <!-- 1C. Nama Madrasah (MD AL-AS'ADIYAH) -->
+          <div id="el-lembaga" data-x="0" data-y="-282" data-scale="1" data-font="'Montserrat', sans-serif" data-color="#0b5d30"
+               style="font-family: 'Montserrat', sans-serif; color: #0b5d30; transform: translate(-50%, calc(-50% - 282px)) scale(1);"
+               class="draggable-item z-10 w-[680px] text-[36px] font-extrabold tracking-wide leading-tight">
+            <span id="out-lembaga">MD AL-AS'ADIYAH</span>
+          </div>
+
+          <!-- 1D. Alamat Lembaga -->
+          <div id="el-alamat" data-x="0" data-y="-248" data-scale="1" data-font="'Plus Jakarta Sans', sans-serif" data-color="#44403c"
+               style="font-family: 'Plus Jakarta Sans', sans-serif; color: #44403c; transform: translate(-50%, calc(-50% - 248px)) scale(1);"
+               class="draggable-item z-10 w-[660px] text-[14px] font-medium">
+            <span id="out-alamat">Jl. Taman Makam Pahlawan Planggaran Blega</span>
+          </div>
+
+          <!-- 1E. Lencana Medali Juara (Kanan Atas) -->
+          <div id="el-lencana" data-x="395" data-y="-282" data-scale="1" data-font="'Montserrat', sans-serif" data-color="#fcd34d"
+               style="font-family: 'Montserrat', sans-serif; color: #fcd34d; transform: translate(calc(-50% + 395px), calc(-50% - 282px)) scale(1);"
+               class="draggable-item z-10 flex items-center justify-center">
+            <div class="w-20 h-20 rounded-full bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-700 p-1 shadow-md flex items-center justify-center">
+              <div class="w-full h-full rounded-full bg-emerald-900 border-2 border-amber-200 flex flex-col items-center justify-center">
+                <span class="text-[10px] font-bold tracking-widest uppercase">JUARA</span>
+                <span id="badge-rank-num" class="text-2xl font-extrabold leading-none">1</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Basmalah Arab -->
+          <div id="el-basmalah" data-x="0" data-y="-182" data-scale="1" data-font="'Scheherazade New', serif" data-color="#0b5d30"
+               dir="rtl" lang="ar"
+               style="font-family: 'Scheherazade New', serif; color: #0b5d30; transform: translate(-50%, calc(-50% - 182px)) scale(1);"
+               class="draggable-item z-10 w-[520px] text-[34px] font-bold">
+            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+          </div>
+
+          <!-- 3. Judul Piagam -->
+          <div id="el-judul" data-x="0" data-y="-124" data-scale="1" data-font="'Cinzel Decorative', serif" data-color="#0b5d30"
+               style="font-family: 'Cinzel Decorative', serif; color: #0b5d30; transform: translate(-50%, calc(-50% - 124px)) scale(1);"
+               class="draggable-item z-10 w-[820px] text-[36px] font-black tracking-[0.08em] uppercase">
+            PIAGAM PENGHARGAAN
+          </div>
+
+          <!-- 4. Nomor Piagam -->
+          <div id="el-nomor" data-x="0" data-y="-82" data-scale="1" data-font="'Plus Jakarta Sans', sans-serif" data-color="#44403c"
+               style="font-family: 'Plus Jakarta Sans', sans-serif; color: #44403c; transform: translate(-50%, calc(-50% - 82px)) scale(1);"
+               class="draggable-item z-10 w-[500px] text-[13px] font-semibold tracking-wider">
+            <span id="out-nomor">Nomor: 001 / MD-AS / XII / 2026</span>
+          </div>
+
+          <!-- 5. Kalimat Pembuka -->
+          <div id="el-pembuka" data-x="0" data-y="-48" data-scale="1" data-font="'Lora', serif" data-color="#292524"
+               style="font-family: 'Lora', serif; color: #292524; transform: translate(-50%, calc(-50% - 48px)) scale(1);"
+               class="draggable-item z-10 w-[780px] text-[15px]">
+            Dewan Asatidz dan Pengurus Madrasah Diniyah (MD) Al-As'adiyah Planggaran Blega memberikan penghargaan kepada:
+          </div>
+
+          <!-- 6. Nama Santri -->
+          <div id="el-nama" data-x="0" data-y="4" data-scale="1" data-font="'Great Vibes', cursive" data-color="#18181b"
+               style="font-family: 'Great Vibes', cursive; color: #18181b; transform: translate(-50%, calc(-50% + 4px)) scale(1);"
+               class="draggable-item z-10 w-[760px] text-[52px] border-b-2 border-amber-600/70 pb-1">
+            <span id="out-nama">Muafi Abdul Kholik</span>
+          </div>
+
+          <!-- 7. Kelas Santri -->
+          <div id="el-kelas" data-x="0" data-y="58" data-scale="1" data-font="'Montserrat', sans-serif" data-color="#0b5d30"
+               style="font-family: 'Montserrat', sans-serif; color: #0b5d30; transform: translate(-50%, calc(-50% + 58px)) scale(1);"
+               class="draggable-item z-10 w-[560px] text-[15px] font-bold tracking-wider">
+            <span id="out-kelas">KELAS : III (TIGA) TSANAWIYAH</span>
+          </div>
+
+          <!-- 8. Pita Rangking Kelas 1 -->
+          <div id="el-peringkat" data-x="0" data-y="102" data-scale="1" data-font="'Montserrat', sans-serif" data-color="#ffffff"
+               style="font-family: 'Montserrat', sans-serif; color: #ffffff; transform: translate(-50%, calc(-50% + 102px)) scale(1);"
+               class="draggable-item z-10">
+            <div class="px-8 py-2 rounded-full bg-gradient-to-r from-emerald-900 via-emerald-700 to-emerald-900 border-2 border-amber-400 shadow-md text-[17px] font-extrabold tracking-widest uppercase text-white">
+              <span id="out-ranking">RANGKING KE-1 (PERTAMA)</span>
+            </div>
+          </div>
+
+          <!-- 9. Keterangan Semester -->
+          <div id="el-semester" data-x="0" data-y="146" data-scale="1" data-font="'Plus Jakarta Sans', sans-serif" data-color="#292524"
+               style="font-family: 'Plus Jakarta Sans', sans-serif; color: #292524; transform: translate(-50%, calc(-50% + 146px)) scale(1);"
+               class="draggable-item z-10 w-[720px] text-[14px] font-semibold">
+            <span id="out-semester">Pada Evaluasi Belajar Semester Ganjil Tahun Ajaran 2026/2027</span>
+          </div>
+
+          <!-- 10. Kata Motivasi -->
+          <div id="el-kata" data-x="0" data-y="196" data-scale="1" data-font="'Cormorant Garamond', serif" data-color="#1c1917"
+               style="font-family: 'Cormorant Garamond', serif; color: #1c1917; transform: translate(-50%, calc(-50% + 196px)) scale(1);"
+               class="draggable-item z-10 w-[820px] text-[17px] italic font-semibold leading-snug">
+            <span id="out-kata">"Atas ketekunan, kesungguhan, dan prestasi gemilang dalam menuntut ilmu agama. Semoga ilmu yang diperoleh menjadi ilmu yang barokah, manfaat dunia akhirat, serta menjadi teladan bagi santri lainnya."</span>
+          </div>
+
+          <!-- 11. Tanda Tangan Kiri: Kepala Sekolah -->
+          <div id="el-ttd-kiri" data-x="-255" data-y="292" data-scale="1" data-font="'Plus Jakarta Sans', sans-serif" data-color="#18181b"
+               style="font-family: 'Plus Jakarta Sans', sans-serif; color: #18181b; transform: translate(calc(-50% - 255px), calc(-50% + 292px)) scale(1);"
+               class="draggable-item z-10 w-[300px] text-[14px]">
+            <div>Mengetahui,</div>
+            <div class="font-bold">Kepala Sekolah MD Al-As'adiyah</div>
+            <div class="h-14"></div>
+            <div id="out-kepsek" class="font-bold underline decoration-1 underline-offset-4 text-[15px]">Nyai Hj. Istifadhah, S.Pd</div>
+          </div>
+
+          <!-- 12. Tanda Tangan Kanan: Wakil Kepala Sekolah -->
+          <div id="el-ttd-kanan" data-x="255" data-y="292" data-scale="1" data-font="'Plus Jakarta Sans', sans-serif" data-color="#18181b"
+               style="font-family: 'Plus Jakarta Sans', sans-serif; color: #18181b; transform: translate(calc(-50% + 255px), calc(-50% + 292px)) scale(1);"
+               class="draggable-item z-10 w-[300px] text-[14px]">
+            <div id="out-tanggal">Blega, 19 Desember 2026</div>
+            <div class="font-bold">Wakil Kepala Sekolah</div>
+            <div class="h-14"></div>
+            <div id="out-wakepsek" class="font-bold underline decoration-1 underline-offset-4 text-[15px]">Bdr. Hotibul Umam, S.Pd</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Info Bawah Kanvas -->
+      <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] sm:text-xs text-stone-400 pt-2">
+        <span><i class="fa-solid fa-hand-pointer text-amber-400 mr-1"></i> Klik & geser teks langsung di atas piagam</span>
+        <span class="hidden sm:inline">•</span>
+        <span><i class="fa-solid fa-magnet text-pink-400 mr-1"></i> Garis magnet merah muda menyala saat pas di tengah</span>
+      </div>
+    </section>
+
+    <!-- PANEL EDITOR LENGKAP (DI BAWAH KANVAS PADA HP & KIRI PADA DESKTOP) -->
+    <aside class="order-2 lg:order-1 lg:col-span-4 xl:col-span-4 bg-stone-900 border-r border-stone-800 flex flex-col lg:max-h-[calc(100vh-4rem)]">
+      <div class="grid grid-cols-3 bg-stone-950 p-1.5 border-b border-stone-800 gap-1">
+        <button onclick="switchEditorTab('teks')" id="tab-btn-teks" class="py-2 rounded-lg text-xs font-bold bg-emerald-800 text-white flex items-center justify-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-pen-to-square"></i> Isi Teks
+        </button>
+        <button onclick="switchEditorTab('gaya')" id="tab-btn-gaya" class="py-2 rounded-lg text-xs font-medium text-stone-400 hover:text-white flex items-center justify-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-font"></i> Font & Geser
+        </button>
+        <button onclick="switchEditorTab('bingkai')" id="tab-btn-bingkai" class="py-2 rounded-lg text-xs font-medium text-stone-400 hover:text-white flex items-center justify-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-border-all"></i> Frame & Logo
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto flex-1 space-y-4">
+
+        <!-- TAB 1: ISI TEKS -->
+        <div id="panel-teks" class="space-y-3.5">
+          <div class="bg-stone-950/70 p-3.5 rounded-2xl border border-stone-800 space-y-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Kop Lembaga & Nomor</h2>
+            <div>
+              <label class="block text-[11px] text-stone-400 mb-1">Nama Yayasan / Ponpes</label>
+              <input type="text" id="inp-yayasan" value="PONDOK PESANTREN AL-AS'ADY" oninput="syncData()" class="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-stone-400 mb-1">Nama Madrasah</label>
+              <input type="text" id="inp-lembaga" value="MD AL-AS'ADIYAH" oninput="syncData()" class="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs text-white outline-none font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-stone-400 mb-1">Alamat Lengkap</label>
+              <input type="text" id="inp-alamat" value="Jl. Taman Makam Pahlawan Planggaran Blega" oninput="syncData()" class="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-stone-400 mb-1">Nomor Piagam</label>
+              <input type="text" id="inp-nomor" value="Nomor: 001 / MD-AS / XII / 2026" oninput="syncData()" class="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
+            </div>
+          </div>
+
+          <div class="bg-stone-950/70 p-3.5 rounded-2xl border border-stone-800 space-y-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Identitas Santri & Peringkat</h2>
+            <div>
+              <label class="block text-[11px] text-stone-400 mb-1">Nama Lengkap Santri</label>
+              <input type="text" id="inp-nama" value="Muafi Abdul Kholik" oninput="syncData()" class="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl px-3 py-2 text-sm font-semibold text-white outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-stone-400 mb-1">Kelas</label>
+                <input type="text" id="inp-kelas" value="KELAS : III (TIGA) TSANAWIYAH" oninput="syncData()" class="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-stone-400 mb-1">Peringkat / Rangking</label>
+                <input type="text" id="inp-ranking" value="RANGKING KE-1 (PERTAMA)" oninput="syncData()" class="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs text-amber-300 font-bold outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] text-stone-400 mb-1">Keterangan Ujian / Semester</label>
+              <input type="text" id="inp-semester" value="Pada Evaluasi Belajar Semester Ganjil Tahun Ajaran 2026/2027" oninput="syncData()" class="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] text-stone-400">Kata-Kata Untuk Ranking Kelas</label>
+                <select onchange="applyKataPreset(this.value)" class="bg-stone-800 border border-stone-700 rounded-lg px-2 py-0.5 text-[10px] text-amber-300 outline-none">
+                  <option value="berkah">Preset 1: Doa Ilmu Barokah</option>
+                  <option value="teladan">Preset 2: Santri Teladan</option>
+                  <option value="prestasi">Preset 3: Apresiasi Akademik</option>
+                </select>
+              </div>
+              <textarea id="inp-kata" rows="3" oninput="syncData()" class="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-stone-200 outline-none leading-relaxed">Atas ketekunan, kesungguhan, dan prestasi gemilang dalam menuntut ilmu agama. Semoga ilmu yang diperoleh menjadi ilmu yang barokah, manfaat dunia akhirat, serta menjadi teladan bagi santri lainnya.</textarea>
+            </div>
+          </div>
+
+          <div class="bg-stone-950/70 p-3.5 rounded-2xl border border-stone-800 space-y-2.5">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Pengesahan & Pimpinan</h2>
+            <div>
+              <label class="block text-[11px] text-stone-400 mb-1">Tempat & Tanggal</label>
+              <input type="text" id="inp-tanggal" value="Blega, 19 Desember 2026" oninput="syncData()" class="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-stone-400 mb-1">Kepala Sekolah</label>
+              <input type="text" id="inp-kepsek" value="Nyai Hj. Istifadhah, S.Pd" oninput="syncData()" class="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs font-semibold text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-stone-400 mb-1">Wakil Kepala Sekolah</label>
+              <input type="text" id="inp-wakepsek" value="Bdr. Hotibul Umam, S.Pd" oninput="syncData()" class="w-full bg-stone-900 border border-stone-700 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs font-semibold text-white outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: FONT, UKURAN & POSISI PER ELEMEN -->
+        <div id="panel-gaya" class="hidden space-y-4">
+          <div class="bg-stone-950/70 p-3.5 rounded-2xl border border-stone-800 space-y-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-amber-400">1. Pilih Elemen Teks / Logo yang Diatur</label>
+            <select id="select-active-element" onchange="selectElementById(this.value)" class="w-full bg-stone-900 border border-amber-500/50 rounded-xl px-3 py-2 text-xs font-semibold text-white outline-none">
+              <optgroup label="Bagian Kop Atas (Terpisah)">
+                <option value="el-logo">Logo Pesantren (Kiri Atas)</option>
+                <option value="el-yayasan">Teks Yayasan (Pondok Pesantren Al-As'ady)</option>
+                <option value="el-lembaga">Teks Utama Madrasah (MD AL-AS'ADIYAH)</option>
+                <option value="el-alamat">Teks Alamat Lengkap</option>
+                <option value="el-lencana">Lencana Medali Juara (Kanan Atas)</option>
+              </optgroup>
+              <optgroup label="Isi & Pengesahan Piagam">
+                <option value="el-basmalah">Kaligrafi Basmalah (Arab)</option>
+                <option value="el-judul">Judul "PIAGAM PENGHARGAAN"</option>
+                <option value="el-nomor">Nomor Piagam</option>
+                <option value="el-pembuka">Kalimat Pembuka</option>
+                <option value="el-nama" selected>Nama Santri Penerima</option>
+                <option value="el-kelas">Keterangan Kelas</option>
+                <option value="el-peringkat">Pita Rangking Kelas 1</option>
+                <option value="el-semester">Keterangan Semester / Tahun</option>
+                <option value="el-kata">Kata-Kata Motivasi</option>
+                <option value="el-ttd-kiri">Tanda Tangan Kepala Sekolah (Kiri)</option>
+                <option value="el-ttd-kanan">Tanda Tangan Wakil Kepsek (Kanan)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="bg-stone-950/70 p-3.5 rounded-2xl border border-stone-800 space-y-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-amber-400">2. Gaya Huruf (Latin & Kaligrafi Arab)</label>
+            <select id="ctrl-font-family" onchange="updateSelectedStyle(true)" class="w-full bg-stone-900 border border-stone-700 rounded-xl px-3 py-2 text-xs text-white outline-none">
+              <optgroup label="Kaligrafi Arab (Khusus Basmalah & Arab)">
+                <option value="'Scheherazade New', serif">Scheherazade New (Naskhi Klasik Jelas)</option>
+                <option value="'Amiri', serif">Amiri Quranic (Kaligrafi Kitab)</option>
+                <option value="'Noto Naskh Arabic', serif">Noto Naskh Arabic (Modern Bersih)</option>
+                <option value="'Reem Kufi', sans-serif">Reem Kufi (Kufi Geometris)</option>
+                <option value="'Noto Kufi Arabic', sans-serif">Noto Kufi Arabic (Kufi Tebal Resmi)</option>
+                <option value="'Aref Ruqaa', serif">Aref Ruqaa (Kaligrafi Ruq'ah)</option>
+                <option value="'Rakkas', serif">Rakkas (Kaligrafi Thuluth Dekoratif)</option>
+                <option value="'Lateef', serif">Lateef (Naskhi Halus Tinggi)</option>
+                <option value="'Cairo', sans-serif">Cairo Bold (Arab Modern Tegas)</option>
+                <option value="'Tajawal', sans-serif">Tajawal (Arab Simetris Bersih)</option>
+              </optgroup>
+
+              <optgroup label="Font Judul Piagam & Kop Resmi">
+                <option value="'Cinzel Decorative', serif">Cinzel Decorative (Mewah Klasik)</option>
+                <option value="'Cinzel', serif">Cinzel Classic (Ukiran Piagam Resmi)</option>
+                <option value="'Marcellus', serif">Marcellus (Klasik Agung)</option>
+                <option value="'DM Serif Display', serif">DM Serif Display (Tegas Elegan)</option>
+                <option value="'Playfair Display', serif">Playfair Display (Editorial Elegan)</option>
+                <option value="'Montserrat', sans-serif">Montserrat Bold (Tegas & Modern)</option>
+                <option value="'Poppins', sans-serif">Poppins SemiBold (Modern Rapi)</option>
+              </optgroup>
+
+              <optgroup label="Font Tebal & Display (Judul Utama)">
+                <option value="'Bebas Neue', sans-serif">Bebas Neue (Tinggi & Kuat)</option>
+                <option value="'Oswald', sans-serif">Oswald (Padat & Formal)</option>
+                <option value="'Anton', sans-serif">Anton (Sangat Tebal & Mencolok)</option>
+                <option value="'Archivo Black', sans-serif">Archivo Black (Kokoh & Geometris)</option>
+                <option value="'Righteous', sans-serif">Righteous (Unik & Futuristik)</option>
+                <option value="'Syne', sans-serif">Syne (Artistik & Kekinian)</option>
+              </optgroup>
+
+              <optgroup label="Font Kaligrafi Sambung (Nama Santri)">
+                <option value="'Great Vibes', cursive">Great Vibes (Sambung Indah)</option>
+                <option value="'Alex Brush', cursive">Alex Brush (Kaligrafi Pena Halus)</option>
+                <option value="'Pinyon Script', cursive">Pinyon Script (Sambung Aristokrat)</option>
+                <option value="'Allura', cursive">Allura (Kaligrafi Mengalir)</option>
+                <option value="'Parisienne', cursive">Parisienne (Sambung Klasik)</option>
+                <option value="'Sacramento', cursive">Sacramento (Tanda Tangan Halus)</option>
+              </optgroup>
+
+              <optgroup label="Font Isi Redaksi & Tanda Tangan">
+                <option value="'Cormorant Garamond', serif">Cormorant Garamond (Klasik Halus)</option>
+                <option value="'EB Garamond', serif">EB Garamond (Buku & Kitab Klasik)</option>
+                <option value="'Libre Baskerville', serif">Libre Baskerville (Formal Piagam)</option>
+                <option value="'Lora', serif">Lora Serif (Formal Pesantren)</option>
+                <option value="'Merriweather', serif">Merriweather (Jelas & Berwibawa)</option>
+                <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans (Bersih Modern)</option>
+              </optgroup>
+            </select>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-stone-300">Besar / Kecil Huruf</span>
+                <span id="val-scale" class="font-bold text-amber-400">100%</span>
+              </div>
+              <input type="range" id="ctrl-scale" min="0.6" max="1.7" step="0.02" value="1" oninput="updateSelectedStyle(false)" onchange="saveHistory()" class="w-full" />
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-xs text-stone-300">Warna Teks</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setQuickColor('#0b5d30')" class="w-6 h-6 rounded-full bg-[#0b5d30] border border-white/40 cursor-pointer" title="Hijau Ponpes"></button>
+                <button onclick="setQuickColor('#b45309')" class="w-6 h-6 rounded-full bg-[#b45309] border border-white/40 cursor-pointer" title="Emas Tua"></button>
+                <button onclick="setQuickColor('#18181b')" class="w-6 h-6 rounded-full bg-[#18181b] border border-white/40 cursor-pointer" title="Hitam Pekat"></button>
+                <button onclick="setQuickColor('#ffffff')" class="w-6 h-6 rounded-full bg-white border border-stone-500 cursor-pointer" title="Putih"></button>
+                <input type="color" id="ctrl-color" value="#18181b" oninput="updateSelectedStyle(false)" onchange="saveHistory()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-stone-950/70 p-3.5 rounded-2xl border border-stone-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold uppercase tracking-wider text-amber-400">3. Smart Posisi & Perataan</label>
+              <button onclick="resetSelectedPos()" class="text-[11px] text-stone-400 hover:text-amber-400 underline cursor-pointer">Reset Posisi</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="snapCenterX()" class="py-2 px-2 rounded-xl bg-stone-900 hover:bg-emerald-900/60 border border-stone-700 hover:border-emerald-500 text-[11px] font-semibold text-stone-200 flex items-center justify-center gap-1 transition cursor-pointer" title="Paskan tepat di tengah kiri-kanan">
+                <i class="fa-solid fa-align-center text-pink-400"></i> Tengah X
+              </button>
+              <button onclick="snapCenterY()" class="py-2 px-2 rounded-xl bg-stone-900 hover:bg-emerald-900/60 border border-stone-700 hover:border-emerald-500 text-[11px] font-semibold text-stone-200 flex items-center justify-center gap-1 transition cursor-pointer" title="Paskan tepat di tengah atas-bawah">
+                <i class="fa-solid fa-arrows-up-down text-pink-400"></i> Tengah Y
+              </button>
+              <button onclick="alignSignaturesLevel()" class="py-2 px-2 rounded-xl bg-stone-900 hover:bg-cyan-900/50 border border-stone-700 hover:border-cyan-500 text-[11px] font-semibold text-stone-200 flex items-center justify-center gap-1 transition cursor-pointer" title="Luruskan sejajar TTD Kiri & Kanan">
+                <i class="fa-solid fa-grip-lines text-cyan-400"></i> Lurus TTD
+              </button>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-stone-300">Geser Kiri / Kanan (X)</span>
+                <span id="val-pos-x" class="font-mono text-amber-400">0 px</span>
+              </div>
+              <input type="range" id="ctrl-pos-x" min="-420" max="420" step="1" value="0" oninput="updateSelectedPosFromSlider()" onchange="saveHistory()" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-stone-300">Geser Atas / Bawah (Y)</span>
+                <span id="val-pos-y" class="font-mono text-amber-400">0 px</span>
+              </div>
+              <input type="range" id="ctrl-pos-y" min="-340" max="340" step="1" value="0" oninput="updateSelectedPosFromSlider()" onchange="saveHistory()" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: BINGKAI (FRAME) & LOGO WATERMARK -->
+        <div id="panel-bingkai" class="hidden space-y-4">
+          <div class="bg-stone-950/70 p-3.5 rounded-2xl border border-stone-800 space-y-3">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Pilih Gaya Bingkai / Frame</h2>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setFramePreset('ponpes-classic')" id="frame-btn-ponpes-classic" class="p-2.5 rounded-xl border-2 border-amber-400 bg-emerald-950/60 text-left text-xs font-semibold text-white cursor-pointer">
+                Klasik Ponpes Hijau
+              </button>
+              <button onclick="setFramePreset('royal-gold')" id="frame-btn-royal-gold" class="p-2.5 rounded-xl border border-stone-700 bg-stone-900 text-left text-xs font-semibold text-stone-300 cursor-pointer">
+                Ukiran Emas Mewah
+              </button>
+              <button onclick="setFramePreset('islamic-arch')" id="frame-btn-islamic-arch" class="p-2.5 rounded-xl border border-stone-700 bg-stone-900 text-left text-xs font-semibold text-stone-300 cursor-pointer">
+                Kubah Mihrab Islami
+              </button>
+              <button onclick="setFramePreset('minimal-clean')" id="frame-btn-minimal-clean" class="p-2.5 rounded-xl border border-stone-700 bg-stone-900 text-left text-xs font-semibold text-stone-300 cursor-pointer">
+                Garis Klasik Bersih
+              </button>
+            </div>
+
+            <div class="pt-2 border-t border-stone-800">
+              <label class="block text-[11px] text-stone-400 mb-1.5">Unggah Gambar Bingkai / Frame Sendiri (PNG/JPG):</label>
+              <label class="w-full py-2.5 px-3 rounded-xl border border-dashed border-amber-500/60 bg-stone-900 hover:bg-stone-800 text-xs text-amber-300 font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>Pilih File Frame Kustom</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleCustomFrameUpload(event)" />
+              </label>
+              <button onclick="clearCustomFrame()" id="btn-clear-custom-frame" class="hidden w-full mt-1.5 py-1 text-[11px] text-rose-400 hover:underline cursor-pointer">Hapus Frame Kustom</button>
+            </div>
+          </div>
+
+          <div class="bg-stone-950/70 p-3.5 rounded-2xl border border-stone-800 space-y-3">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Logo Kop & Watermark Tengah</h2>
+            <label class="w-full py-2.5 px-3 rounded-xl border border-dashed border-emerald-500/60 bg-stone-900 hover:bg-stone-800 text-xs text-emerald-300 font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
+              <i class="fa-solid fa-image"></i>
+              <span>Unggah File PNG Logo Asli</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+            </label>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-stone-300">Ukuran Watermark Tengah</span>
+                <span id="val-wm-size" class="font-bold text-amber-400">440 px</span>
+              </div>
+              <input type="range" id="ctrl-wm-size" min="220" max="640" step="10" value="440" oninput="updateWatermarkSettings(false)" onchange="saveHistory()" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-stone-300">Transparansi Watermark</span>
+                <span id="val-wm-opacity" class="font-bold text-amber-400">11%</span>
+              </div>
+              <input type="range" id="ctrl-wm-opacity" min="4" max="25" step="1" value="11" oninput="updateWatermarkSettings(false)" onchange="saveHistory()" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-stone-900 border border-amber-500/60 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs flex items-center gap-2">
+      <i class="fa-solid fa-circle-check text-amber-400"></i>
+      <span id="toast-msg">Tersimpan</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 1. LOGO DEFAULT PONDOK PESANTREN AL-AS'ADY (SVG EMBLEM)
+     */
+    const DEFAULT_ALASADY_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 320">
+        <path d="M150 12 C175 45, 255 55, 255 110 C255 135, 238 148, 238 162 L238 296 L62 296 L62 162 C62 148, 45 135, 45 110 C45 55, 125 45, 150 12 Z"
+              fill="#0b8a42" stroke="#111111" stroke-width="7"/>
+        <path d="M150 24 C172 53, 243 62, 243 111 C243 132, 227 144, 227 158 L227 285 L73 285 L73 158 C73 144, 57 132, 57 111 C57 62, 128 53, 150 24 Z"
+              fill="none" stroke="#ffffff" stroke-width="3"/>
+        <path d="M84 95 Q150 62 216 95 L204 122 Q150 94 96 122 Z" fill="#ffffff" stroke="#111" stroke-width="2.5"/>
+        <text x="150" y="92" font-family="Arial, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">PONDOK PESANTREN</text>
+        <text x="150" y="109" font-family="Arial, sans-serif" font-size="16" font-weight="900" text-anchor="middle" fill="#111">AL-AS'ADY</text>
+        <polygon points="150,126 154,137 166,137 156,144 160,155 150,148 140,155 144,144 134,137 146,137" fill="#e11d48"/>
+        <path d="M105 162 A56 56 0 1 0 195 162 A46 46 0 1 1 105 162 Z" fill="#facc15" stroke="#111" stroke-width="2"/>
+        <circle cx="150" cy="212" r="34" fill="#0284c7" stroke="#111" stroke-width="2"/>
+        <path d="M120 212 Q150 195 180 212 M125 224 Q150 212 175 224 M150 178 L150 246" stroke="#111" stroke-width="1.5" fill="none"/>
+        <rect x="146" y="176" width="8" height="32" fill="#ffffff" stroke="#111" stroke-width="1.5"/>
+        <path d="M150 154 C157 163, 156 172, 150 176 C144 172, 143 163, 150 154 Z" fill="#f97316"/>
+        <path d="M84 244 Q150 274 216 244 L224 268 Q150 298 76 268 Z" fill="#facc15" stroke="#111" stroke-width="2.5"/>
+        <text x="150" y="271" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111">PLANGGARAN BLEGA</text>
+      </svg>
+    `);
+
+    /**
+     * 2. PRESET BINGKAI VECTOR ISLAMI
+     */
+    const FRAME_PRESETS = {
+      'ponpes-classic': `
+        <svg viewBox="0 0 1122 794" class="w-full h-full">
+          <rect x="14" y="14" width="1094" height="766" fill="none" stroke="#0b5d30" stroke-width="10"/>
+          <rect x="28" y="28" width="1066" height="738" fill="none" stroke="#d97706" stroke-width="3"/>
+          <rect x="36" y="36" width="1050" height="722" fill="none" stroke="#0b5d30" stroke-width="1.5" stroke-dasharray="8 4"/>
+          <path d="M14 14 L110 14 L14 110 Z" fill="#0b5d30"/>
+          <path d="M1108 14 L1012 14 L1108 110 Z" fill="#0b5d30"/>
+          <path d="M14 780 L110 780 L14 684 Z" fill="#0b5d30"/>
+          <path d="M1108 780 L1012 780 L1108 684 Z" fill="#0b5d30"/>
+          <circle cx="34" cy="34" r="7" fill="#f59e0b"/>
+          <circle cx="1088" cy="34" r="7" fill="#f59e0b"/>
+          <circle cx="34" cy="760" r="7" fill="#f59e0b"/>
+          <circle cx="1088" cy="760" r="7" fill="#f59e0b"/>
+        </svg>`,
+      'royal-gold': `
+        <svg viewBox="0 0 1122 794" class="w-full h-full">
+          <rect x="16" y="16" width="1090" height="762" fill="none" stroke="#b45309" stroke-width="8"/>
+          <rect x="30" y="30" width="1062" height="734" fill="none" stroke="#f59e0b" stroke-width="3"/>
+          <rect x="40" y="40" width="1042" height="714" fill="none" stroke="#78350f" stroke-width="1.5"/>
+          <rect x="16" y="16" width="54" height="54" fill="none" stroke="#b45309" stroke-width="4"/>
+          <rect x="1052" y="16" width="54" height="54" fill="none" stroke="#b45309" stroke-width="4"/>
+          <rect x="16" y="724" width="54" height="54" fill="none" stroke="#b45309" stroke-width="4"/>
+          <rect x="1052" y="724" width="54" height="54" fill="none" stroke="#b45309" stroke-width="4"/>
+        </svg>`,
+      'islamic-arch': `
+        <svg viewBox="0 0 1122 794" class="w-full h-full">
+          <rect x="14" y="14" width="1094" height="766" fill="none" stroke="#065f46" stroke-width="8"/>
+          <path d="M36 764 L36 120 Q36 42 120 42 L1002 42 Q1086 42 1086 120 L1086 764 Z" fill="none" stroke="#d97706" stroke-width="3.5"/>
+          <path d="M48 754 L48 126 Q48 54 126 54 L996 54 Q1074 54 1074 126 L1074 754 Z" fill="none" stroke="#065f46" stroke-width="1.5"/>
+        </svg>`,
+      'minimal-clean': `
+        <svg viewBox="0 0 1122 794" class="w-full h-full">
+          <rect x="24" y="24" width="1074" height="746" fill="none" stroke="#1f2937" stroke-width="4"/>
+          <rect x="34" y="34" width="1054" height="726" fill="none" stroke="#d97706" stroke-width="1.5"/>
+        </svg>`
+    };
+
+    const DEFAULT_POSITIONS = {
+      'el-logo': { x: -395, y: -282 },
+      'el-yayasan': { x: 0, y: -316 },
+      'el-lembaga': { x: 0, y: -282 },
+      'el-alamat': { x: 0, y: -248 },
+      'el-lencana': { x: 395, y: -282 },
+      'el-garis-kop': { x: 0, y: -226 },
+      'el-basmalah': { x: 0, y: -182 },
+      'el-judul': { x: 0, y: -124 },
+      'el-nomor': { x: 0, y: -82 },
+      'el-pembuka': { x: 0, y: -48 },
+      'el-nama': { x: 0, y: 4 },
+      'el-kelas': { x: 0, y: 58 },
+      'el-peringkat': { x: 0, y: 102 },
+      'el-semester': { x: 0, y: 146 },
+      'el-kata': { x: 0, y: 196 },
+      'el-ttd-kiri': { x: -255, y: 292 },
+      'el-ttd-kanan': { x: 255, y: 292 }
+    };
+
+    let currentFrameType = 'ponpes-classic';
+    let customFrameSrc = null;
+    let activeElId = 'el-nama';
+    let currentPaperScale = 1;
+
+    /**
+     * 3. RIWAYAT UNDO & REDO
+     */
+    const historyStack = [];
+    let historyIndex = -1;
+    let isRestoringHistory = false;
+
+    function captureSnapshot() {
+      const elements = {};
+      document.querySelectorAll('.draggable-item').forEach(el => {
+        elements[el.id] = {
+          x: parseFloat(el.dataset.x) || 0,
+          y: parseFloat(el.dataset.y) || 0,
+          scale: parseFloat(el.dataset.scale) || 1,
+          font: el.dataset.font || '',
+          color: el.dataset.color || ''
+        };
+      });
+      return JSON.stringify({
+        inputs: {
+          yayasan: document.getElementById('inp-yayasan').value,
+          lembaga: document.getElementById('inp-lembaga').value,
+          alamat: document.getElementById('inp-alamat').value,
+          nomor: document.getElementById('inp-nomor').value,
+          nama: document.getElementById('inp-nama').value,
+          kelas: document.getElementById('inp-kelas').value,
+          ranking: document.getElementById('inp-ranking').value,
+          semester: document.getElementById('inp-semester').value,
+          kata: document.getElementById('inp-kata').value,
+          tanggal: document.getElementById('inp-tanggal').value,
+          kepsek: document.getElementById('inp-kepsek').value,
+          wakepsek: document.getElementById('inp-wakepsek').value
+        },
+        elements,
+        frameType: currentFrameType,
+        wmSize: document.getElementById('ctrl-wm-size').value,
+        wmOpacity: document.getElementById('ctrl-wm-opacity').value
+      });
+    }
+
+    function saveHistory() {
+      if (isRestoringHistory) return;
+      const snap = captureSnapshot();
+      if (historyIndex >= 0 && historyStack[historyIndex] === snap) return;
+      historyStack.splice(historyIndex + 1);
+      historyStack.push(snap);
+      if (historyStack.length > 40) historyStack.shift();
+      historyIndex = historyStack.length - 1;
+      updateUndoRedoButtons();
+    }
+
+    function applySnapshot(snapStr) {
+      isRestoringHistory = true;
+      const data = JSON.parse(snapStr);
+      Object.entries(data.inputs).forEach(([k, v]) => {
+        const inp = document.getElementById(`inp-${k}`);
+        if (inp) inp.value = v;
+      });
+      syncData(true);
+
+      Object.entries(data.elements).forEach(([id, st]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.dataset.x = st.x;
+        el.dataset.y = st.y;
+        el.dataset.scale = st.scale;
+        el.dataset.font = st.font;
+        el.dataset.color = st.color;
+        if (st.font) el.style.fontFamily = st.font;
+        if (st.color) el.style.color = st.color;
+        applyTransform(el);
+      });
+
+      if (!customFrameSrc && data.frameType) {
+        setFramePreset(data.frameType, true);
+      }
+      document.getElementById('ctrl-wm-size').value = data.wmSize;
+      document.getElementById('ctrl-wm-opacity').value = data.wmOpacity;
+      updateWatermarkSettings(true);
+      selectElementById(activeElId);
+      isRestoringHistory = false;
+      updateUndoRedoButtons();
+    }
+
+    function undo() {
+      if (historyIndex > 0) {
+        historyIndex--;
+        applySnapshot(historyStack[historyIndex]);
+        showToast('Undo langkah sebelumnya');
+      }
+    }
+
+    function redo() {
+      if (historyIndex < historyStack.length - 1) {
+        historyIndex++;
+        applySnapshot(historyStack[historyIndex]);
+        showToast('Redo langkah dikembalikan');
+      }
+    }
+
+    function updateUndoRedoButtons() {
+      document.getElementById('btn-undo').disabled = historyIndex <= 0;
+      document.getElementById('btn-redo').disabled = historyIndex >= historyStack.length - 1;
+    }
+
+    let inputDebounce = null;
+    function scheduleHistorySave() {
+      clearTimeout(inputDebounce);
+      inputDebounce = setTimeout(saveHistory, 400);
+    }
+
+    /**
+     * 4. SINKRONISASI DATA TEKS & PRESET KATA MOTIVASI
+     */
+    function syncData(skipHistory = false) {
+      document.getElementById('out-yayasan').textContent = document.getElementById('inp-yayasan').value;
+      document.getElementById('out-lembaga').textContent = document.getElementById('inp-lembaga').value;
+      document.getElementById('out-alamat').textContent = document.getElementById('inp-alamat').value;
+      document.getElementById('out-nomor').textContent = document.getElementById('inp-nomor').value;
+      document.getElementById('out-nama').textContent = document.getElementById('inp-nama').value;
+      document.getElementById('out-kelas').textContent = document.getElementById('inp-kelas').value;
+
+      const rankTxt = document.getElementById('inp-ranking').value;
+      document.getElementById('out-ranking').textContent = rankTxt;
+      const numMatch = rankTxt.match(/\d+/);
+      document.getElementById('badge-rank-num').textContent = numMatch ? numMatch[0] : '1';
+
+      document.getElementById('out-semester').textContent = document.getElementById('inp-semester').value;
+      document.getElementById('out-kata').textContent = '"' + document.getElementById('inp-kata').value + '"';
+      document.getElementById('out-tanggal').textContent = document.getElementById('inp-tanggal').value;
+      document.getElementById('out-kepsek').textContent = document.getElementById('inp-kepsek').value;
+      document.getElementById('out-wakepsek').textContent = document.getElementById('inp-wakepsek').value;
+
+      if (!skipHistory) scheduleHistorySave();
+    }
+
+    function applyKataPreset(type) {
+      const inp = document.getElementById('inp-kata');
+      if (type === 'berkah') {
+        inp.value = 'Atas ketekunan, kesungguhan, dan prestasi gemilang dalam menuntut ilmu agama. Semoga ilmu yang diperoleh menjadi ilmu yang barokah, manfaat dunia akhirat, serta menjadi teladan bagi santri lainnya.';
+      } else if (type === 'teladan') {
+        inp.value = 'Sebagai bentuk apresiasi atas dedikasi belajar dan capaian nilai tertinggi di kelas. Teruslah istiqomah dalam thalabul ilmi dan jadilah kebanggaan orang tua, madrasah, serta agama.';
+      } else {
+        inp.value = 'Atas prestasi akademik terbaik yang diraih dengan penuh kesungguhan dan adab yang mulia. Semoga senantiasa dianugerahi ilmu yang bermanfaat serta berakhlakul karimah.';
+      }
+      syncData();
+    }
+
+    /**
+     * 5. SELEKSI ELEMEN, FONT, SKALA & SMART POSISI
+     */
+    function applyTransform(el) {
+      const x = parseFloat(el.dataset.x) || 0;
+      const y = parseFloat(el.dataset.y) || 0;
+      const sc = parseFloat(el.dataset.scale) || 1;
+      el.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${sc})`;
+    }
+
+    function selectElementById(id) {
+      activeElId = id;
+      document.querySelectorAll('.draggable-item').forEach(el => el.classList.remove('selected-ring'));
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('selected-ring');
+
+      const dropdown = document.getElementById('select-active-element');
+      if (dropdown && dropdown.value !== id) dropdown.value = id;
+
+      const x = parseFloat(el.dataset.x) || 0;
+      const y = parseFloat(el.dataset.y) || 0;
+      const sc = parseFloat(el.dataset.scale) || 1;
+
+      document.getElementById('ctrl-pos-x').value = x;
+      document.getElementById('val-pos-x').textContent = x + ' px';
+      document.getElementById('ctrl-pos-y').value = y;
+      document.getElementById('val-pos-y').textContent = y + ' px';
+      document.getElementById('ctrl-scale').value = sc;
+      document.getElementById('val-scale').textContent = Math.round(sc * 100) + '%';
+
+      if (el.dataset.font) {
+        document.getElementById('ctrl-font-family').value = el.dataset.font;
+      }
+      if (el.dataset.color) {
+        document.getElementById('ctrl-color').value = el.dataset.color;
+      }
+    }
+
+    function updateSelectedStyle(saveImmediate = false) {
+      const el = document.getElementById(activeElId);
+      if (!el) return;
+      const font = document.getElementById('ctrl-font-family').value;
+      const scale = parseFloat(document.getElementById('ctrl-scale').value);
+      const color = document.getElementById('ctrl-color').value;
+
+      el.dataset.font = font;
+      el.dataset.scale = scale;
+      el.dataset.color = color;
+
+      el.style.fontFamily = font;
+      el.style.color = color;
+      document.getElementById('val-scale').textContent = Math.round(scale * 100) + '%';
+      applyTransform(el);
+
+      if (saveImmediate) saveHistory();
+      else scheduleHistorySave();
+    }
+
+    function setQuickColor(hex) {
+      document.getElementById('ctrl-color').value = hex;
+      updateSelectedStyle(true);
+    }
+
+    function updateSelectedPosFromSlider() {
+      const el = document.getElementById(activeElId);
+      if (!el) return;
+      const x = parseInt(document.getElementById('ctrl-pos-x').value, 10);
+      const y = parseInt(document.getElementById('ctrl-pos-y').value, 10);
+      el.dataset.x = x;
+      el.dataset.y = y;
+      document.getElementById('val-pos-x').textContent = x + ' px';
+      document.getElementById('val-pos-y').textContent = y + ' px';
+      applyTransform(el);
+    }
+
+    function snapCenterX() {
+      const el = document.getElementById(activeElId);
+      if (!el) return;
+      el.dataset.x = 0;
+      applyTransform(el);
+      selectElementById(activeElId);
+      saveHistory();
+      showToast('Teks dipaskan tepat di tengah horizontal!');
+    }
+
+    function snapCenterY() {
+      const el = document.getElementById(activeElId);
+      if (!el) return;
+      el.dataset.y = 0;
+      applyTransform(el);
+      selectElementById(activeElId);
+      saveHistory();
+      showToast('Teks dipaskan tepat di tengah vertikal!');
+    }
+
+    function alignSignaturesLevel() {
+      const kiri = document.getElementById('el-ttd-kiri');
+      const kanan = document.getElementById('el-ttd-kanan');
+      const targetY = activeElId === 'el-ttd-kanan' ? kanan.dataset.y : kiri.dataset.y;
+      kiri.dataset.y = targetY;
+      kanan.dataset.y = targetY;
+      kiri.dataset.x = -255;
+      kanan.dataset.x = 255;
+      applyTransform(kiri);
+      applyTransform(kanan);
+      selectElementById(activeElId);
+      saveHistory();
+      showToast('Tanda tangan kiri & kanan diluruskan simetris!');
+    }
+
+    function resetSelectedPos() {
+      const def = DEFAULT_POSITIONS[activeElId];
+      const el = document.getElementById(activeElId);
+      if (!def || !el) return;
+      el.dataset.x = def.x;
+      el.dataset.y = def.y;
+      applyTransform(el);
+      selectElementById(activeElId);
+      saveHistory();
+    }
+
+    function resetAllPositions() {
+      Object.entries(DEFAULT_POSITIONS).forEach(([id, pos]) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.dataset.x = pos.x;
+          el.dataset.y = pos.y;
+          el.dataset.scale = 1;
+          applyTransform(el);
+        }
+      });
+      selectElementById(activeElId);
+      saveHistory();
+      showToast('Semua posisi & skala teks dirapikan kembali.');
+    }
+
+    function hideSmartGuides() {
+      ['guide-center-x', 'guide-center-y', 'guide-align-x', 'guide-align-y'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+
+    /**
+     * 6. DRAG & DROP DENGAN SMART SNAP GUIDES
+     */
+    function initDragAndDrop() {
+      const SNAP_THRESHOLD = 7;
+
+      document.querySelectorAll('.draggable-item').forEach(el => {
+        let isDragging = false;
+        let hasMoved = false;
+        let startClientX = 0;
+        let startClientY = 0;
+        let origX = 0;
+        let origY = 0;
+
+        const onStart = (clientX, clientY) => {
+          isDragging = true;
+          hasMoved = false;
+          selectElementById(el.id);
+          startClientX = clientX;
+          startClientY = clientY;
+          origX = parseFloat(el.dataset.x) || 0;
+          origY = parseFloat(el.dataset.y) || 0;
+        };
+
+        const onMove = (clientX, clientY) => {
+          if (!isDragging) return;
+          hasMoved = true;
+          const scaleFactor = currentPaperScale || 1;
+          const dx = (clientX - startClientX) / scaleFactor;
+          const dy = (clientY - startClientY) / scaleFactor;
+          let newX = Math.round(origX + dx);
+          let newY = Math.round(origY + dy);
+
+          hideSmartGuides();
+
+          if (Math.abs(newX) <= SNAP_THRESHOLD) {
+            newX = 0;
+            document.getElementById('guide-center-x').classList.remove('hidden');
+          }
+          if (Math.abs(newY) <= SNAP_THRESHOLD) {
+            newY = 0;
+            document.getElementById('guide-center-y').classList.remove('hidden');
+          }
+
+          document.querySelectorAll('.draggable-item').forEach(other => {
+            if (other.id === el.id) return;
+            const ox = parseFloat(other.dataset.x) || 0;
+            const oy = parseFloat(other.dataset.y) || 0;
+
+            if (newX !== 0 && Math.abs(newX - ox) <= SNAP_THRESHOLD) {
+              newX = ox;
+              const gx = document.getElementById('guide-align-x');
+              gx.style.left = `calc(50% + ${ox}px)`;
+              gx.classList.remove('hidden');
+            }
+            if (newY !== 0 && Math.abs(newY - oy) <= SNAP_THRESHOLD) {
+              newY = oy;
+              const gy = document.getElementById('guide-align-y');
+              gy.style.top = `calc(50% + ${oy}px)`;
+              gy.classList.remove('hidden');
+            }
+          });
+
+          el.dataset.x = newX;
+          el.dataset.y = newY;
+          applyTransform(el);
+
+          document.getElementById('ctrl-pos-x').value = newX;
+          document.getElementById('val-pos-x').textContent = newX + ' px';
+          document.getElementById('ctrl-pos-y').value = newY;
+          document.getElementById('val-pos-y').textContent = newY + ' px';
+        };
+
+        const onEnd = () => {
+          if (isDragging) {
+            isDragging = false;
+            hideSmartGuides();
+            if (hasMoved) saveHistory();
+          }
+        };
+
+        el.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          onStart(e.clientX, e.clientY);
+        });
+        window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', onEnd);
+
+        el.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            onStart(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+          if (isDragging && e.touches.length === 1) {
+            e.preventDefault();
+            onMove(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: false });
+        window.addEventListener('touchend', onEnd);
+      });
+    }
+
+    /**
+     * 7. PENGATURAN FRAME, LOGO & WATERMARK
+     */
+    function setFramePreset(presetKey, skipHistory = false) {
+      currentFrameType = presetKey;
+      customFrameSrc = null;
+      document.getElementById('frame-custom-img').classList.add('hidden');
+      document.getElementById('btn-clear-custom-frame').classList.add('hidden');
+      const layer = document.getElementById('frame-vector-layer');
+      layer.classList.remove('hidden');
+      layer.innerHTML = FRAME_PRESETS[presetKey];
+
+      ['ponpes-classic', 'royal-gold', 'islamic-arch', 'minimal-clean'].forEach(k => {
+        const b = document.getElementById(`frame-btn-${k}`);
+        if (b) {
+          b.className = k === presetKey
+            ? 'p-2.5 rounded-xl border-2 border-amber-400 bg-emerald-950/60 text-left text-xs font-semibold text-white cursor-pointer'
+            : 'p-2.5 rounded-xl border border-stone-700 bg-stone-900 text-left text-xs font-semibold text-stone-300 cursor-pointer';
+        }
+      });
+      if (!skipHistory) saveHistory();
+    }
+
+    function handleCustomFrameUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        customFrameSrc = e.target.result;
+        document.getElementById('frame-vector-layer').classList.add('hidden');
+        const img = document.getElementById('frame-custom-img');
+        img.src = customFrameSrc;
+        img.classList.remove('hidden');
+        document.getElementById('btn-clear-custom-frame').classList.remove('hidden');
+        showToast('Bingkai kustom berhasil diterapkan!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCustomFrame() {
+      setFramePreset(currentFrameType);
+      showToast('Bingkai bawaan dipulihkan.');
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('piagam-logo').src = e.target.result;
+        document.getElementById('piagam-watermark').src = e.target.result;
+        showToast('Logo pesantren berhasil diperbarui!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateWatermarkSettings(skipHistory = false) {
+      const size = document.getElementById('ctrl-wm-size').value;
+      const op = document.getElementById('ctrl-wm-opacity').value;
+      document.getElementById('val-wm-size').textContent = size + ' px';
+      document.getElementById('val-wm-opacity').textContent = op + '%';
+
+      const wm = document.getElementById('piagam-watermark');
+      wm.style.width = size + 'px';
+      wm.style.height = size + 'px';
+      wm.style.opacity = (op / 100).toFixed(2);
+      if (!skipHistory) scheduleHistorySave();
+    }
+
+    /**
+     * 8. EXPORT PNG RESOLUSI TINGGI (2480 x 1754 PX)
+     */
+    async function downloadPiagamPNG() {
+      const btn = document.getElementById('btn-download-png');
+      const origHTML = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memproses HD...</span>';
+      btn.disabled = true;
+
+      try {
+        await document.fonts.ready;
+        const paper = document.getElementById('piagam-paper');
+        const prevTransform = paper.style.transform;
+
+        document.querySelectorAll('.draggable-item').forEach(el => el.classList.remove('selected-ring'));
+        hideSmartGuides();
+        paper.style.left = '0px';
+        paper.style.transform = 'scale(1)';
+
+        const canvas = await html2canvas(paper, {
+          width: 1122,
+          height: 794,
+          windowWidth: 1200,
+          scale: 2.21,
+          useCORS: true,
+          backgroundColor: '#fdfbf6',
+          logging: false
+        });
+
+        paper.style.left = '50%';
+        paper.style.transform = prevTransform;
+        selectElementById(activeElId);
+
+        const namaSantri = (document.getElementById('inp-nama').value || 'Santri').trim().replace(/\s+/g, '-');
+        const link = document.createElement('a');
+        link.download = `Piagam-MD-Al-Asadiyah-${namaSantri}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        showToast('File piagam PNG HD berhasil diunduh!');
+      } catch (err) {
+        showToast('Gagal mengekspor gambar. Silakan coba lagi.');
+      } finally {
+        btn.innerHTML = origHTML;
+        btn.disabled = false;
+      }
+    }
+
+    /**
+     * 9. RESPONSIVE FIT KANVAS A4 LANDSCAPE PENUH & TAB NAVIGATION
+     */
+    function fitPaperToScreen() {
+      const wrapper = document.getElementById('paper-scale-wrapper');
+      const paper = document.getElementById('piagam-paper');
+      const availW = Math.max(280, wrapper.clientWidth - 4);
+      currentPaperScale = Math.min(1, availW / 1122);
+      paper.style.left = '50%';
+      paper.style.transform = `translateX(-50%) scale(${currentPaperScale})`;
+      wrapper.style.height = `${Math.ceil(794 * currentPaperScale) + 6}px`;
+    }
+
+    function switchEditorTab(tab) {
+      ['teks', 'gaya', 'bingkai'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = t === tab
+          ? 'py-2 rounded-lg text-xs font-bold bg-emerald-800 text-white flex items-center justify-center gap-1.5 transition cursor-pointer'
+          : 'py-2 rounded-lg text-xs font-medium text-stone-400 hover:text-white flex items-center justify-center gap-1.5 transition cursor-pointer';
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redo();
+      } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        const el = document.getElementById(activeElId);
+        if (!el) return;
+        const step = e.shiftKey ? 10 : 1;
+        let x = parseFloat(el.dataset.x) || 0;
+        let y = parseFloat(el.dataset.y) || 0;
+        if (e.key === 'ArrowLeft') x -= step;
+        if (e.key === 'ArrowRight') x += step;
+        if (e.key === 'ArrowUp') y -= step;
+        if (e.key === 'ArrowDown') y += step;
+        el.dataset.x = x;
+        el.dataset.y = y;
+        applyTransform(el);
+        selectElementById(activeElId);
+        scheduleHistorySave();
+      }
+    });
+
+    window.addEventListener('resize', fitPaperToScreen);
+
+    window.onload = function() {
+      document.getElementById('piagam-logo').src = DEFAULT_ALASADY_LOGO_SVG;
+      document.getElementById('piagam-watermark').src = DEFAULT_ALASADY_LOGO_SVG;
+      setFramePreset('ponpes-classic', true);
+      syncData(true);
+      resetAllPositions();
+      initDragAndDrop();
+      selectElementById('el-nama');
+      fitPaperToScreen();
+      saveHistory();
+    };
+  </script>
+</body>
+</html>
